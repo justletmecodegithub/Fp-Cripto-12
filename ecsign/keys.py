@@ -11,13 +11,16 @@ ALG_P256 = "ECDSA-P256-SHA256"
 ALG_ED25519 = "Ed25519"
 
 
-def generate(name: str, password: str, alg: str = ALG_P256) -> str:
+def create_private(alg: str = ALG_P256):
     if alg == ALG_P256:
-        priv = ec.generate_private_key(ec.SECP256R1())
-    elif alg == ALG_ED25519:
-        priv = ed25519.Ed25519PrivateKey.generate()
-    else:
-        raise ValueError(f"Algoritma tidak dikenal: {alg}")
+        return ec.generate_private_key(ec.SECP256R1())
+    if alg == ALG_ED25519:
+        return ed25519.Ed25519PrivateKey.generate()
+    raise ValueError(f"Algoritma tidak dikenal: {alg}")
+
+
+def generate(name: str, password: str, alg: str = ALG_P256, *, exclusive=False) -> str:
+    priv = create_private(alg)
 
     priv_pem = priv.private_bytes(
         serialization.Encoding.PEM,
@@ -25,8 +28,16 @@ def generate(name: str, password: str, alg: str = ALG_P256) -> str:
         serialization.BestAvailableEncryption(password.encode()),
     )
     pub_pem = public_pem(priv.public_key())
-    (home() / f"{name}.priv.pem").write_bytes(priv_pem)
-    (home() / f"{name}.pub.pem").write_bytes(pub_pem)
+    private_path = home() / f"{name}.priv.pem"
+    public_path = home() / f"{name}.pub.pem"
+    if exclusive and (public_path.exists() or private_path.exists()):
+        raise ValueError("Nama kunci sudah digunakan. Pilih nama lain.")
+    mode = "xb" if exclusive else "wb"
+    with private_path.open(mode) as f:
+        private_path.chmod(0o600)
+        f.write(priv_pem)
+    with public_path.open(mode) as f:
+        f.write(pub_pem)
     return fingerprint(priv.public_key())
 
 
@@ -63,6 +74,8 @@ def load_public_pem(pem: str):
 
 def alg_of(key) -> str:
     if isinstance(key, (ec.EllipticCurvePublicKey, ec.EllipticCurvePrivateKey)):
+        if not isinstance(key.curve, ec.SECP256R1):
+            raise ValueError("Kurva tidak didukung. Gunakan P-256.")
         return ALG_P256
     if isinstance(key, (ed25519.Ed25519PublicKey, ed25519.Ed25519PrivateKey)):
         return ALG_ED25519
