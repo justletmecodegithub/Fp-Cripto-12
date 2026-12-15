@@ -1,7 +1,5 @@
 # PRD SecureECC File Transfer
 
-Dec 15, 2026 @arkav
-
 ## Ringkasan
 
 SecureECC adalah aplikasi transfer file aman berbasis Elliptic Curve Cryptography. Kunci sesi dibentuk dengan ECDH, file dienkripsi dengan AES-256-GCM, dan keaslian pengirim dijamin dengan ECDSA. Proyek ini dilengkapi modul serangan yang membuktikan bahwa nonce ECDSA yang dipakai ulang membocorkan kunci privat.
