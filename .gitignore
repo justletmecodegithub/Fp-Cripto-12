@@ -1,10 +1,39 @@
+# Lingkungan dan hasil build Python
 .venv/
+venv/
 __pycache__/
-*.pyc
-.pytest_cache/
+*.py[cod]
 *.egg-info/
 build/
+dist/
+
+# Cache pengujian dan laporan cakupan
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Konfigurasi rahasia lokal. Tema di .streamlit/config.toml tetap dibagikan.
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Data SecureECC, termasuk keluaran dari ECSIGN_HOME khusus
 .ecsign/
 demo/
 attack_demo/
 *.priv.pem
+*.pub.pem
+keyring.json
+*.sig.json
+/benchmark.csv
+
+# Berkas sementara editor dan sistem operasi
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
